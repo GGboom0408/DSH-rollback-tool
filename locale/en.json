@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DeepSeek Harness version rollback",
-    "description": "Back up the current installation as a snapshot, list official downloadable versions, download an installer and carve out its embedded 7z payload, then switch to the target version after DSH fully exits, restoring the previous version if the swap fails. Exposes agent tools for status, snapshots, and rollback, plus a panel on this plugin's detail page.",
+    "description": "Back up the current installation as a snapshot, list official downloadable versions, download an installer and carve out its embedded 7z payload, then switch to the target version after DSH fully exits, restoring the previous version if the swap fails. The panel lives in Settings and on this plugin's detail page, with an optional sidebar entry you switch on in Settings.",
     "detail": "docs/DETAIL.md"
   },
   "panel": {

@@ -15,7 +15,14 @@ Back up the DeepSeek Harness installation you are running, list the official ver
 
 ## Using it
 
-Open the plugin's detail page and use the **Version rollback** panel: current version and run state, saved snapshots, the official version list, and any pending rollback plan.
+The panel shows up in two places, with the same content:
+
+- **Settings → Version rollback** — its own page in the settings panel, with a matching icon.
+- **The plugin's own detail page**, under its content.
+
+Both show the current version and run state, saved snapshots, the official version list, and any pending rollback plan.
+
+The sidebar entry is off by default. Turn on **Show in the sidebar** under **Settings → Version rollback → Where it shows up**, and a "Version rollback" entry appears in the sidebar opening the same panel; turning the switch off removes it immediately. The choice is persisted in the DSH data directory and survives restarts.
 
 Or ask the assistant to call the tools directly:
 
