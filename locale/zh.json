@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "DeepSeek Harness 版本回退",
+    "description": "把当前安装备份成快照、列出官方可下载版本、下载安装包并切出内嵌的 7z 载荷，在 DSH 完全退出后自动切换到目标版本，失败则自动恢复原版本。提供状态查询、快照、回退等 agent 工具，并在本插件详情页展示操作面板。",
+    "detail": "docs/DETAIL.zh.md"
+  },
+  "panel": {
+    "title": "版本回退",
+    "refresh": "刷新",
+    "current": "当前版本",
+    "running": "运行中",
+    "stopped": "未运行",
+    "snapshots": "版本快照",
+    "noSnapshots": "还没有快照",
+    "official": "官方版本",
+    "noOfficial": "未取到版本列表",
+    "plan": "待执行回退",
+    "noPlan": "没有待执行的回退",
+    "snapshotNow": "备份当前版本",
+    "prepare": "准备回退",
+    "apply": "立即执行",
+    "schedule": "DSH 退出后执行",
+    "delete": "删除",
+    "loading": "加载中…",
+    "failed": "操作失败",
+    "emptyVersion": "未知版本",
+    "confirmDelete": "删除这个快照？文件会从磁盘移除。",
+    "confirmApply": "立即执行回退？必须先关闭 DSH，否则请用延迟执行。",
+    "prepared": "已准备完毕。关闭 DSH 后再执行延迟切换。",
+    "applied": "回退已执行。",
+    "scheduled": "延迟切换已启动。DSH 退出后才会交换文件。",
+    "snapshotted": "快照已创建。",
+    "files": "个文件"
+  }
+}

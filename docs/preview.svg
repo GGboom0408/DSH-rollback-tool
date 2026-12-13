@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="版本列表与回退箭头示意图">
+  <rect width="640" height="300" fill="#0F1420"/>
+  <rect x="32" y="32" width="576" height="236" rx="12" fill="#161C2B" stroke="#2A3449"/>
+
+  <!-- 版本行：上方为当前较高版本，下方为回退目标 -->
+  <g>
+    <rect x="56" y="56" width="528" height="52" rx="8" fill="#1D2436" stroke="#33405A"/>
+    <circle cx="82" cy="82" r="9" fill="#3B6FE0"/>
+    <rect x="104" y="70" width="180" height="9" rx="4.5" fill="#8FA3C8"/>
+    <rect x="104" y="86" width="110" height="8" rx="4" fill="#5B6B8A"/>
+    <rect x="470" y="70" width="90" height="24" rx="12" fill="#2B3450" stroke="#33405A" />
+    <rect x="486" y="80" width="58" height="6" rx="3" fill="#6C7C9B" />
+  </g>
+
+  <!-- 中部回退指示 -->
+  <g stroke="#3B6FE0" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M320 120 L320 152"/>
+    <path d="M308 142 L320 154 L332 142"/>
+  </g>
+
+  <!-- 目标版本行（高亮） -->
+  <g>
+    <rect x="56" y="164" width="528" height="52" rx="8" fill="#1B2740" stroke="#3B6FE0"/>
+    <circle cx="82" cy="190" r="9" fill="#8FB0F0"/>
+    <rect x="104" y="178" width="210" height="9" rx="4.5" fill="#C3D2EE"/>
+    <rect x="104" y="194" width="130" height="8" rx="4" fill="#7C8CAB"/>
+    <path d="M492 190 l14 0 m-6 -6 l6 6 l-6 6" stroke="#8FB0F0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- 底部状态条 -->
+  <g>
+    <rect x="56" y="228" width="150" height="20" rx="10" fill="#22304A"/>
+    <rect x="214" y="232" width="8" height="8" rx="4" fill="#3F8F5E"/>
+    <rect x="230" y="232" width="120" height="8" rx="4" fill="#4A5876"/>
+  </g>
+</svg>

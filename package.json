@@ -1,0 +1,58 @@
+{
+  "name": "dsh-rollback-tool",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness 版本回退工具：把当前安装备份成快照、列出官方可下载版本、下载并切出安装包内嵌的 7z 载荷、在 DSH 完全退出后自动切换到目标版本，失败自动恢复原版本",
+  "icon": "icon.svg",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "README.md",
+    "docs"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "rollback",
+    "downgrade",
+    "version",
+    "snapshot",
+    "回退",
+    "版本"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GGboom0408/DSH-rollback-tool.git"
+  },
+  "homepage": "https://github.com/GGboom0408/DSH-rollback-tool",
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  }
+}

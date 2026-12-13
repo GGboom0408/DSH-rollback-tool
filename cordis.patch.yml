@@ -1,0 +1,9 @@
+# dsh-rollback-tool bundle patch.
+#
+# One Host row mounts this package: the Host half registers the agent tools and a
+# single loopback route the settings panel reads. The browser half adds the panel
+# to this bundle's own detail page.
+- insert:
+    - id: dsh-rollback-tool
+      name: dsh-rollback-tool
+      config: {}
