@@ -8,7 +8,7 @@ Back up the DeepSeek Harness installation you are running, list the official ver
 
 - **Status** — installation path, version, whether DSH is still running, and which files are writable.
 - **Snapshot** — copies the whole installation into the DSH data directory and registers it only after the file count and total byte size match, file by file.
-- **Version list** — reads the official stable/beta feeds and GitHub tags, and merges the two.
+- **Version list** — reads the official stable/beta feeds and GitHub tags, and merges the two. It scrolls inside its own box and folds away, so a long feed never buries the snapshots below it.
 - **Download and unpack** — fetches an official installer, locates the embedded 7z container (`37 7A BC AF 27 1C`), and unpacks the installation tree with a built-in LZMA/LZMA2/BCJ decoder. Your current install is untouched.
 - **Rollback** — verifies the live installation against the snapshot, backs up, deletes, then swaps in. Any failing step restores the original.
 - **Deferred switch** — DSH cannot replace its own installation while running, so the swap is handed to a separate process that waits until you have quit.

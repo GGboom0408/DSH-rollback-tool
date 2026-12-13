@@ -105,6 +105,15 @@ window.__ModuleLoader__.load({
         color: 'var(--dsw-alias-label-primary)',
       },
       mono: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 11 },
+      // Its own scroll box: the versions list is the only section that grows
+      // without bound, and letting it size the panel would hide the snapshots.
+      versionScroll: {
+        maxHeight: 320,
+        overflowY: 'auto',
+        marginTop: 8,
+        paddingRight: 4,
+        overscrollBehavior: 'contain',
+      },
       muted: { color: 'var(--dsw-alias-label-secondary)', fontSize: 11 },
       err: { color: 'var(--dsw-alias-state-error-primary)', fontSize: 12, lineHeight: 1.6 },
       ok: { color: 'var(--dsw-alias-state-success-primary)', fontSize: 12, lineHeight: 1.6 },
@@ -125,6 +134,10 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('');
       const [message, setMessage] = useState('');
       const [versions, setVersions] = useState(null);
+      // Open when the list first arrives (the user just asked for it) but
+      // foldable afterwards: at 30+ versions it pushes everything below it off
+      // the panel, and the rows are tall enough to scroll.
+      const [versionsOpen, setVersionsOpen] = useState(true);
 
       const refresh = useCallback(async () => {
         setError('');
@@ -160,7 +173,22 @@ window.__ModuleLoader__.load({
       const install = state?.install;
       const running = state?.running;
       const snapshots = state?.snapshots || [];
+      const downloads = state?.downloads || [];
+      const job = state?.download;
+      const downloading = !!(job && job.stage !== 'done' && job.stage !== 'failed');
       const plan = state?.plan;
+
+      // A download runs for minutes on the Host; the panel only sees it through
+      // `status`, so it polls while a job is live and stops the moment it ends.
+      useEffect(() => {
+        if (!downloading) return undefined;
+        const timer = setInterval(() => {
+          call('status')
+            .then(setState)
+            .catch(() => {});
+        }, 1200);
+        return () => clearInterval(timer);
+      }, [downloading]);
 
       return h(
         'div',
@@ -243,18 +271,144 @@ window.__ModuleLoader__.load({
         busy ? h('div', { style: S.muted }, `${t('working')} ${busy}…`) : null,
 
         // ---- official versions ----------------------------------------------
+        // The feed can return dozens of versions, so the list scrolls inside its
+        // own box and folds away: an unbounded list would push the snapshots and
+        // the plan below it off the screen entirely.
         versions && versions.length
           ? h(
               'div',
               { style: S.card },
-              h('p', { style: S.title }, t('versionsTitle')),
               h(
-                'p',
-                { style: S.desc },
-                versions.slice(0, 12).map((v) => v.version).join('  ·  ') +
-                  (versions.length > 12 ? `  …  (+${versions.length - 12})` : '')
+                'div',
+                { style: S.headRow },
+                h('p', { style: S.title }, t('versionsTitle')),
+                h('span', { style: S.muted }, String(versions.length)),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    style: {
+                      ...S.btn,
+                      marginLeft: 'auto',
+                      padding: '3px 10px',
+                      color: 'var(--dsw-alias-label-secondary)',
+                    },
+                    'aria-expanded': versionsOpen ? 'true' : 'false',
+                    onClick: () => setVersionsOpen((open) => !open),
+                  },
+                  versionsOpen ? t('collapse') : t('expand')
+                )
               ),
-              h('p', { style: { ...S.note, marginTop: 10 } }, t('downloadHint'))
+              versionsOpen
+                ? h(
+                    'div',
+                    { style: S.versionScroll },
+                    h('p', { style: { ...S.desc, marginBottom: 6 } }, t('downloadHint')),
+                    versions.map((v, i) => {
+                      const dl = (downloads || []).find((d) => d.version === v.version);
+                      const job = state?.download?.version === v.version ? state.download : null;
+                      const running = job && job.stage !== 'done' && job.stage !== 'failed';
+                      const tag = running
+                        ? `${t('downloading')} ${job.stage}${
+                            job.total
+                              ? ` ${Math.round((Number(job.done) / Number(job.total)) * 100)}%`
+                              : ''
+                          }`
+                        : job?.stage === 'failed'
+                          ? `${t('downloadFailed')}: ${job.error}`
+                          : dl
+                            ? `${human(dl.bytes)}  ·  ${dl.files} ${t('files')}${
+                                dl.complete ? '' : `  ${t('incomplete')}`
+                              }`
+                            : v.feedSize
+                              ? human(v.feedSize)
+                              : when(v.publishedAt);
+                      return h(
+                        'div',
+                        {
+                          key: v.version,
+                          style: { ...S.row, borderTop: i === 0 ? 'none' : S.row.borderTop },
+                        },
+                        h(
+                          'div',
+                          { style: { display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 } },
+                          h('span', { style: S.mono }, v.version),
+                          h(
+                            'span',
+                            { style: running ? S.muted : job?.stage === 'failed' ? S.err : S.muted },
+                            tag
+                          )
+                        ),
+                        h(
+                          'div',
+                          { style: { display: 'flex', gap: 6, flexShrink: 0 } },
+                          running
+                            ? h('button', { type: 'button', style: S.btn, disabled: true }, t('downloading'))
+                            : dl && dl.complete
+                              ? h(
+                                  'button',
+                                  {
+                                    type: 'button',
+                                    style: S.btnPrimary,
+                                    disabled: !!busy || !install?.valid,
+                                    onClick: () =>
+                                      run('install', async () => {
+                                        const r = await call('install-download', {
+                                          method: 'POST',
+                                          body: { version: v.version },
+                                          timeoutMs: 300000,
+                                        });
+                                        return {
+                                          message: r.scheduled
+                                            ? `${t('stagedReady')}: ${r.fromVersion} \u2192 ${r.toVersion}`
+                                            : `${t('installed')}: ${r.toVersion}`,
+                                        };
+                                      }),
+                                  },
+                                  busy === 'install' ? t('working') : t('install')
+                                )
+                              : h(
+                                  'button',
+                                  {
+                                    type: 'button',
+                                    style: S.btn,
+                                    disabled: !!busy,
+                                    onClick: () =>
+                                      run(`download:${v.version}`, async () => {
+                                        await call('download', {
+                                          method: 'POST',
+                                          body: { version: v.version },
+                                        });
+                                        setMessage(`${t('downloadStarted')}: ${v.version}`);
+                                        return null;
+                                      }),
+                                  },
+                                  dl ? t('redownload') : t('download')
+                                ),
+                          dl
+                            ? h(
+                                'button',
+                                {
+                                  type: 'button',
+                                  style: { ...S.btn, color: 'var(--dsw-alias-state-error-primary)' },
+                                  disabled: !!busy || running,
+                                  onClick: () =>
+                                    run(`delete-download:${v.version}`, async () => {
+                                      await call('delete-download', {
+                                        method: 'POST',
+                                        body: { version: v.version },
+                                      });
+                                      return { message: `${t('deleted')}: ${v.version}` };
+                                    }),
+                                },
+                                t('delete')
+                              )
+                            : null
+                        )
+                      );
+                    })
+                  )
+                : null
             )
           : null,
 
@@ -396,7 +550,13 @@ window.__ModuleLoader__.load({
         return this.value;
       },
       set(patch) {
-        this.value = { ...this.value, ...(patch || {}), sidebar: (patch || this.value).sidebar === true };
+        const next = patch || {};
+        // Merge, but only take `sidebar` when the caller actually said so. Treating
+        // an absent key as `false` would let any partial update quietly switch the
+        // sidebar entry off.
+        this.value = 'sidebar' in next
+          ? { ...this.value, ...next, sidebar: next.sidebar === true }
+          : { ...this.value, ...next };
         for (const listener of Array.from(this.listeners)) {
           try {
             listener(this.value);
@@ -449,8 +609,15 @@ window.__ModuleLoader__.load({
           return dispose !== null;
         },
         retire() {
+          // `apply` refuses to touch anything once retired, so the teardown has to
+          // happen here: leaving the registrations behind would keep a rail row
+          // pointing at a component whose module is already unloaded.
           retired = true;
-          apply();
+          if (dispose !== null) {
+            const stop = dispose;
+            dispose = null;
+            stop();
+          }
         },
       };
     }
@@ -780,10 +947,21 @@ window.__ModuleLoader__.load({
       snapshotDone: '快照已创建',
       checkVersions: '查看可回退版本',
       versionsFound: '个官方版本',
+      download: '下载',
+      redownload: '重新下载',
+      downloading: '下载中',
+      downloadStarted: '已开始下载',
+      downloadFailed: '下载失败',
+      install: '安装',
+      installed: '已安装',
+      stagedReady: '已暂存，退出 DSH 后自动切换',
+      incomplete: '（不完整）',
       partialSources: '部分来源不可用',
       working: '处理中',
       versionsTitle: '官方可下载版本',
-      downloadHint: '下载与解压请让助手执行：dsh_rollback_download_version。下载会先切出安装包内嵌的 7z 载荷再解压，不改动当前安装。',
+      expand: '展开',
+      collapse: '收起',
+      downloadHint: '点「下载」会在后台取回该版本的官方安装包、切出内嵌 7z 载荷并解压到缓存，全程不改动当前安装。下载完成后该行出现「安装」与「删除」。',
       snapshotsTitle: '已保存的版本快照',
       snapshotsStored: '快照数量',
       noSnapshots: '还没有快照。先“备份当前版本”，之后随时可以切回。',
@@ -822,10 +1000,21 @@ window.__ModuleLoader__.load({
       snapshotDone: 'Snapshot created',
       checkVersions: 'List rollback targets',
       versionsFound: 'official versions',
+      download: 'Download',
+      redownload: 'Download again',
+      downloading: 'Downloading',
+      downloadStarted: 'Download started',
+      downloadFailed: 'Download failed',
+      install: 'Install',
+      installed: 'Installed',
+      stagedReady: 'Staged — swaps after DSH exits',
+      incomplete: '(incomplete)',
       partialSources: 'Some sources unavailable',
       working: 'Working',
       versionsTitle: 'Official downloadable versions',
-      downloadHint: 'Ask the agent to run dsh_rollback_download_version. It carves the embedded 7z payload out of the installer and unpacks it without touching the current install.',
+      expand: 'Show list',
+      collapse: 'Hide list',
+      downloadHint: 'Download fetches the official installer in the background, carves out its embedded 7z payload and unpacks it into the cache, leaving the current install untouched. When it finishes, Install and Delete appear on that row.',
       snapshotsTitle: 'Saved snapshots',
       snapshotsStored: 'Snapshots',
       noSnapshots: 'No snapshots yet. Take one now and you can always come back to it.',

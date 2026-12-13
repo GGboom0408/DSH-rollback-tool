@@ -58,11 +58,14 @@ function boot({ prefs = { sidebar: false }, statusFails = false } = {}) {
   const registrations = [];
   const selectionLog = [];
   const fetchCalls = [];
+  const effectCleanups = [];
 
   const ctx = {
     effect: (fn) => {
       const r = fn();
-      return () => { if (typeof r === 'function') r(); };
+      const cleanup = () => { if (typeof r === 'function') r(); };
+      effectCleanups.push(cleanup);
+      return cleanup;
     },
     locale: { register: () => {}, bind: () => (k) => k },
     slots: {
@@ -107,6 +110,7 @@ function boot({ prefs = { sidebar: false }, statusFails = false } = {}) {
     registrations,
     selectionLog,
     fetchCalls,
+    effectCleanups,
     find,
     live,
     /** Let the module's queued `status` promise settle. */
@@ -204,6 +208,16 @@ function boot({ prefs = { sidebar: false }, statusFails = false } = {}) {
   // Every call the module makes stays on this plugin's own route.
   ok(() => assert.ok(b.fetchCalls.length >= 1), 'the module asked the Host for status');
   ok(() => assert.ok(b.fetchCalls.every((u) => u.startsWith('/plugins/dsh-rollback-tool/api'))), 'all calls stay on this plugin route');
+
+  // Unloading the plugin runs every effect cleaner. The sidebar seats are the
+  // ones held open by a gate, so they are the ones that must come down: a gate
+  // whose `retire()` forgets to dispose leaves a rail row pointing at a module
+  // that no longer exists.
+  for (const cleanup of b.effectCleanups) cleanup();
+  ok(() => assert.equal(b.live('main', 'key', SELF).length, 0), 'body is gone after teardown');
+  ok(() => assert.equal(b.live('sidebar.panellist', 'id', SELF).length, 0), 'row is gone after teardown');
+  // The static registrations belong to the shell's own lifecycle, not the gate.
+  ok(() => assert.equal(b.live('settings.section', 'id', SELF).length, 1), 'settings section is untouched');
 }
 
 /* -------------------------------------- 5. an unreachable Host is quiet -- */
