@@ -1,7 +1,7 @@
 {
   "name": "dsh-rollback-tool",
-  "version": "1.2.0",
-  "description": "DeepSeek Harness 版本回退工具：把当前安装备份成快照、列出官方可下载版本、下载并切出安装包内嵌的 7z 载荷、排定后拉起独立程序并自动退出 DSH，回退完成再自动重新拉起 DSH，失败自动恢复原版本",
+  "version": "1.3.0",
+  "description": "DeepSeek Harness 版本回退工具：把当前安装备份成快照、列出官方可下载版本、下载并切出安装包内嵌的 7z 载荷、排定后拉起独立程序并自动退出 DSH，回退完成自动替换快捷方式、弹窗提醒并重新拉起 DSH，失败自动恢复原版本",
   "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",
