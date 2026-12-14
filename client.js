@@ -973,11 +973,11 @@ window.__ModuleLoader__.load({
       deleted: '快照已删除',
       planTitle: '待执行的回退',
       planReady: '已校验，等待执行',
-      scheduleAfterExit: '退出 DSH 后自动执行',
-      scheduled: '已排定，退出 DSH 后自动完成',
+      scheduleAfterExit: '自动退出并完成回退',
+      scheduled: '已排定，DSH 将自动退出、完成回退后重新打开',
       cancelPlan: '取消计划',
       cancelled: '已取消',
-      runningNote: 'DSH 运行中无法替换自身安装目录。点上面的按钮后，独立进程会等你完全退出 DSH 再完成替换。',
+      runningNote: 'DSH 无法替换运行中的自身安装目录。点上面的按钮会立即拉起独立回退程序并自动退出 DSH，回退完成后再自动重新打开 DSH。',
       safetyNote: '回退前会完整备份当前安装并校验文件数与字节数一致；替换失败会自动恢复原版本。快照与配置存放在 DSH 数据目录，不在被替换的安装目录里。',
     };
 
@@ -1007,7 +1007,7 @@ window.__ModuleLoader__.load({
       downloadFailed: 'Download failed',
       install: 'Install',
       installed: 'Installed',
-      stagedReady: 'Staged — swaps after DSH exits',
+      stagedReady: 'Staged — DSH will quit, roll back, and reopen',
       incomplete: '(incomplete)',
       partialSources: 'Some sources unavailable',
       working: 'Working',
@@ -1026,11 +1026,11 @@ window.__ModuleLoader__.load({
       deleted: 'Snapshot deleted',
       planTitle: 'Pending rollback',
       planReady: 'Verified, awaiting execution',
-      scheduleAfterExit: 'Run after DSH exits',
-      scheduled: 'Scheduled — completes after DSH exits',
+      scheduleAfterExit: 'Quit and roll back automatically',
+      scheduled: 'Scheduled — DSH will quit, roll back, and reopen',
       cancelPlan: 'Cancel plan',
       cancelled: 'Cancelled',
-      runningNote: 'DSH cannot replace its own install directory while running. The button above hands the plan to a detached process that waits until you fully quit DSH.',
+      runningNote: 'DSH cannot replace its own install directory while running. The button above launches a detached helper and quits DSH immediately; after the swap completes, DSH is relaunched automatically.',
       safetyNote: 'Before swapping, the current install is fully backed up and verified by file count and byte total; a failed swap restores the original. Snapshots and config live in the DSH data directory, not inside the tree being replaced.',
     };
 

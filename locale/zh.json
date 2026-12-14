@@ -19,7 +19,7 @@
     "snapshotNow": "备份当前版本",
     "prepare": "准备回退",
     "apply": "立即执行",
-    "schedule": "DSH 退出后执行",
+    "schedule": "自动退出并完成回退",
     "delete": "删除",
     "loading": "加载中…",
     "failed": "操作失败",
@@ -28,7 +28,7 @@
     "confirmApply": "立即执行回退？必须先关闭 DSH，否则请用延迟执行。",
     "prepared": "已准备完毕。关闭 DSH 后再执行延迟切换。",
     "applied": "回退已执行。",
-    "scheduled": "延迟切换已启动。DSH 退出后才会交换文件。",
+    "scheduled": "已排定：DSH 将自动退出、完成回退后重新打开。",
     "snapshotted": "快照已创建。",
     "files": "个文件"
   }

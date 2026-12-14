@@ -19,7 +19,7 @@
     "snapshotNow": "Back up current version",
     "prepare": "Prepare rollback",
     "apply": "Apply now",
-    "schedule": "Apply after DSH exits",
+    "schedule": "Quit and roll back automatically",
     "delete": "Delete",
     "loading": "Loading…",
     "failed": "Operation failed",
@@ -28,7 +28,7 @@
     "confirmApply": "Apply the prepared rollback now? DSH must be closed, or use the delayed option.",
     "prepared": "Prepared. Close DSH, then run the delayed switch.",
     "applied": "Rollback applied.",
-    "scheduled": "Delayed switch started. DSH will exit and the swap runs after it closes.",
+    "scheduled": "Scheduled — DSH will quit, roll back, and reopen automatically.",
     "snapshotted": "Snapshot created.",
     "files": "files"
   }
